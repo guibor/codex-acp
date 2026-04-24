@@ -56,6 +56,36 @@ Or via npm:
 npx @zed-industries/codex-acp
 ```
 
+#### Local GPT-5.5 macOS build
+
+This branch includes a local package path for a macOS build that uses OpenAI Codex Rust `rust-v0.124.0`, matching the GPT-5.5-oriented Windows fork at `v0.11.1-gpt55.1`.
+
+Build and pack the local npm package:
+
+```
+./script/build-gpt55-npm-package
+```
+
+The build needs network access the first time Cargo fetches OpenAI Codex Rust dependencies.
+
+Install the resulting package globally:
+
+```
+npm install -g ./dist/npm/codex-acp-gpt55-0.11.1-gpt55.1.tgz
+```
+
+The package name is `codex-acp-gpt55`, but it installs the `codex-acp` binary so existing ACP client configuration can keep using `codex-acp`.
+
+This branch also enriches ACP text prompts that contain `$skill-name` with Codex's structured `skill` input item when the skill is known, so Codex can inject the selected skill instructions instead of relying only on model-side name resolution.
+
+If local Cargo downloads are unreliable, build the macOS package in GitHub Actions instead:
+
+```
+gh workflow run "Build GPT-5.5 macOS Package"
+gh run download --name codex-acp-gpt55-darwin-arm64
+./script/install-gpt55-tarball ./codex-acp-gpt55-0.11.1-gpt55.1-darwin-arm64.tgz
+```
+
 ## License
 
 Apache-2.0

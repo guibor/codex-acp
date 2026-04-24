@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+TARBALL="$ROOT/dist/npm/codex-acp-gpt55-0.11.1-gpt55.1.tgz"
+
+if [[ "${FORCE_LOCAL_BUILD:-}" != "1" ]]; then
+  cat <<EOF
+Local Cargo downloads are failing on this network for large crates such as aws-lc-sys/v8.
+Build the package on GitHub Actions instead, then install the artifact locally:
+
+  git add Cargo.toml Cargo.lock README.md src/codex_agent.rs src/prompt_args.rs src/thread.rs npm/gpt55 script .github/workflows/build-gpt55-macos.yml
+  git commit -m "Add GPT-5.5 macOS Codex ACP build"
+  git push -u origin gpt55-macos
+  gh workflow run "Build GPT-5.5 macOS Package" --ref gpt55-macos
+  gh run watch
+  gh run download --name codex-acp-gpt55-darwin-arm64
+  "$ROOT/script/install-gpt55-tarball" ./codex-acp-gpt55-0.11.1-gpt55.1-darwin-arm64.tgz
+
+To force a local build anyway:
+
+  FORCE_LOCAL_BUILD=1 codex-acp-local-install
+EOF
+  exit 1
+fi
+
+"$ROOT/script/build-gpt55-npm-package"
+
+if [[ ! -f "$TARBALL" ]]; then
+  echo "Expected package was not created: $TARBALL" >&2
+  exit 1
+fi
+
+npm install -g "$TARBALL"
+
+echo
+echo "Installed:"
+codex-acp --version

@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ $# -ne 1 ]]; then
+  echo "Usage: $0 /path/to/codex-acp-gpt55-*.tgz" >&2
+  exit 1
+fi
+
+TARBALL="$1"
+
+if [[ ! -f "$TARBALL" ]]; then
+  echo "Package not found: $TARBALL" >&2
+  exit 1
+fi
+
+npm install -g "$TARBALL"
+
+echo
+echo "Installed:"
+codex-acp --version

@@ -1,0 +1,17 @@
+Script started on Fri Apr 24 12:14:07 2026
+[1m[7m%[27m[1m[0m                                                                                                           [0m[27m[24m[Jmd@mewm-md codex-acp % [K[?2004h[7m codex-acp-local-install[27m[24D[27m [27mc[27mo[27md[27me[27mx[27m-[27ma[27mc[27mp[27m-[27ml[27mo[27mc[27ma[27ml[27m-[27mi[27mn[27ms[27mt[27ma[27ml[27ml[?2004l
+Local Cargo downloads are failing on this network for large crates such as aws-lc-sys/v8.
+Build the package on GitHub Actions instead, then install the artifact locally:
+
+  git add Cargo.toml Cargo.lock README.md src/codex_agent.rs src/prompt_args.rs src/thread.rs npm/gpt55 script .github/workflows/build-gpt55-macos.yml
+  git commit -m "Add GPT-5.5 macOS Codex ACP build"
+  git push -u origin gpt55-macos
+  gh workflow run "Build GPT-5.5 macOS Package" --ref gpt55-macos
+  gh run watch
+  gh run download --name codex-acp-gpt55-darwin-arm64
+  "/Users/md/code/personal/codex-acp/script/install-gpt55-tarball" ./codex-acp-gpt55-0.11.1-gpt55.1-darwin-arm64.tgz
+
+To force a local build anyway:
+
+  FORCE_LOCAL_BUILD=1 codex-acp-local-install
+[1m[7m%[27m[1m[0m                                                                                                           [0m[27m[24m[Jmd@mewm-md codex-acp % [K[?2004h

@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+PACKAGE_DIR="$ROOT/npm/gpt55"
+PACKAGE_BIN_DIR="$PACKAGE_DIR/bin"
+DIST_DIR="$ROOT/dist/npm"
+
+export CARGO_NET_RETRY="${CARGO_NET_RETRY:-10}"
+export CARGO_HTTP_TIMEOUT="${CARGO_HTTP_TIMEOUT:-600}"
+export CARGO_HTTP_MULTIPLEXING="${CARGO_HTTP_MULTIPLEXING:-false}"
+
+CRATES_MIRROR_URL="${CRATES_MIRROR_URL:-sparse+https://mirrors.ustc.edu.cn/crates.io-index/}"
+
+cargo_with_registry_mirror() {
+  if [[ "${USE_CRATES_IO:-}" == "1" ]]; then
+    cargo "$@"
+  else
+    cargo \
+      --config 'source.crates-io.replace-with="codex-acp-mirror"' \
+      --config "source.codex-acp-mirror.registry=\"$CRATES_MIRROR_URL\"" \
+      "$@"
+  fi
+}
+
+TARGET_DIR="$ROOT/target/release"
+if [[ "${TARGET:-}" != "" ]]; then
+  TARGET_DIR="$ROOT/target/$TARGET/release"
+fi
+
+cd "$ROOT"
+if [[ "${TARGET:-}" != "" ]]; then
+  cargo_with_registry_mirror build --release --target "$TARGET"
+else
+  cargo_with_registry_mirror build --release
+fi
+
+mkdir -p "$PACKAGE_BIN_DIR" "$DIST_DIR"
+cp "$TARGET_DIR/codex-acp" "$PACKAGE_BIN_DIR/codex-acp"
+chmod +x "$PACKAGE_BIN_DIR/codex-acp"
+
+cd "$PACKAGE_DIR"
+npm pack --pack-destination "$DIST_DIR"
+
+cat <<EOF
+
+Install with:
+  npm install -g "$DIST_DIR/codex-acp-gpt55-0.11.1-gpt55.1.tgz"
+
+Verify with:
+  codex-acp --version
+EOF

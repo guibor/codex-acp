@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+HOOK='
+codex-acp-local-install() {
+  /Users/md/code/personal/codex-acp/script/codex-acp-local-install "$@"
+}'
+
+ZSHRC="${ZDOTDIR:-$HOME}/.zshrc"
+
+if grep -q "codex-acp-local-install" "$ZSHRC" 2>/dev/null; then
+  echo "codex-acp-local-install is already configured in $ZSHRC"
+  exit 0
+fi
+
+{
+  printf '\n# Codex ACP local GPT-5.5 installer\n'
+  printf '%s\n' "$HOOK"
+} >> "$ZSHRC"
+
+echo "Added codex-acp-local-install to $ZSHRC"
+echo "Run: source $ZSHRC"
